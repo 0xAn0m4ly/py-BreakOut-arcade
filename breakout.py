@@ -24,11 +24,12 @@ window = pygame.display.set_mode((window_wight, window_height))
 pygame.display.set_caption("Breakout")
 
 class Blocks(pygame.sprite.Sprite):
-    def __init__(self, x, y, color):
+    def __init__(self, x, y, color, hp):
         super().__init__()
         self.image = pygame.Surface((100,30))
         self.image.fill((color))
         self.rect = self.image.get_rect(topleft=(x,y))
+        self.hp = hp
 
 
 
@@ -40,19 +41,23 @@ for raw in range(6):
         y = 175 + raw * 35
         if raw == 0:
             color = (255,89,94)
+            hp = 1
         elif raw == 1:
             color = (255,146,76)
+            hp = 2
         elif raw == 2:
             color = (255,202,58)
+            hp = 3
         elif raw == 3:
             color = (138,201,38)
+            hp = 2
         elif raw == 4:
             color = (0,212,255)
+            hp = 2
         elif raw == 5:
             color = (181,101,255)
-        elif raw == 6:
-            color = (241,91,181)
-        new_block = Blocks(x,y,color)
+            hp = 1
+        new_block = Blocks(x,y,color,hp)
         blocks.add(new_block)
 
 clock = pygame.time.Clock()
@@ -86,30 +91,42 @@ while running:
         block_collision = False
         front_coming = False
         ball_y -= 15
+        ball_speed_x = 0
         collision_point = ball.x - racket.x
-        if -34 <= collision_point < 16:
+        if -34 <= collision_point < 26:
             ball_speed_x = -3
-        elif 16 <= collision_point <= 50:
+        elif 26 <= collision_point <= 40:
             ball_speed_x = 0
-        elif 50 < collision_point <= 100:
+        elif 40 < collision_point <= 100:
             ball_speed_x = 3 
         collision_1 = True
 
     if ball_x <= 27:
         collision_1 = False
         block_collision = False
+        ball_speed_x = 0
         left_boundarie = True
     elif ball_x >= 873:
         collision_1 = False
         block_collision = False
+        ball_speed_x = 0
         right_boundarie = True
 
     for block in blocks:
         if ball.colliderect(block):
-            block.kill()
-            block_collision = True
+            ball_y += 20
+            block.hp -= 1
+            if block.hp == 0:
+                block.kill()
+            else:
+                block.image.fill((255,255,255))
             front_coming = True
-            number = random.randrange(3)
+            block_collision = True
+            collision_1 = False
+            left_boundarie = False
+            right_boundarie = False
+            
+            number = random.randrange(2)
             break
     
     if collision_1:
@@ -119,31 +136,25 @@ while running:
     if left_boundarie:
         if not front_coming:
             ball_y -= ball_speed
-            ball_x += ball_speed
+            ball_x += 3
         else:
             ball_y += ball_speed
-            ball_x += ball_speed
+            ball_x += 3
 
     if right_boundarie:
         if not front_coming:
             ball_y -= ball_speed
-            ball_x -= ball_speed
+            ball_x -= 3
         else:
             ball_y += ball_speed
-            ball_x -= ball_speed
+            ball_x -= 3
 
     if block_collision:
-        collision_1 = False
-        left_boundarie = False
-        right_boundarie = False
         ball_speed_x = 0
         if number == 0:
             ball_x -= 3
             ball_y += ball_speed
         elif number == 1:
-            ball_x += 0
-            ball_y += ball_speed
-        elif number == 2:
             ball_x += 3
             ball_y += ball_speed
             
