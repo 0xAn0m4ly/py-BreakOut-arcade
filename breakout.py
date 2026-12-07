@@ -12,11 +12,14 @@ ball_speed_x = 0
 
 running = True
 start = True
+level_2 = False
 collision_1 = False
 left_boundarie = False
 right_boundarie = False
 block_collision = False
+wall_collision = False
 front_coming = False
+level1_passed = False
 
 pygame.init()
 
@@ -35,30 +38,33 @@ class Blocks(pygame.sprite.Sprite):
 
 blocks = pygame.sprite.Group()
 
-for raw in range(6):
-    for column in range(8):
-        x = 30 + column * 105
-        y = 175 + raw * 35
-        if raw == 0:
-            color = (255,89,94)
-            hp = 1
-        elif raw == 1:
-            color = (255,146,76)
-            hp = 2
-        elif raw == 2:
-            color = (255,202,58)
-            hp = 3
-        elif raw == 3:
-            color = (138,201,38)
-            hp = 2
-        elif raw == 4:
-            color = (0,212,255)
-            hp = 2
-        elif raw == 5:
-            color = (181,101,255)
-            hp = 1
-        new_block = Blocks(x,y,color,hp)
-        blocks.add(new_block)
+def generate_blocks():
+    for raw in range(6):
+        for column in range(8):
+            x = 30 + column * 105
+            y = 175 + raw * 35
+            if raw == 0:
+                color = (255,89,94)
+                hp = 1
+            elif raw == 1:
+                color = (255,146,76)
+                hp = 2
+            elif raw == 2:
+                color = (255,202,58)
+                hp = 3
+            elif raw == 3:
+                color = (138,201,38)
+                hp = 2
+            elif raw == 4:
+                color = (0,212,255)
+                hp = 2
+            elif raw == 5:
+                color = (181,101,255)
+                hp = 1
+            new_block = Blocks(x,y,color,hp)
+            blocks.add(new_block)
+
+generate_blocks()
 
 clock = pygame.time.Clock()
 
@@ -81,14 +87,21 @@ while running:
 
     racket = pygame.draw.rect(window, (255,165,0), (racket_x,1150,100,25))
     ball = pygame.draw.circle(window, (127,255,212), radius=17, center=(ball_x,ball_y))
+    front_wall = pygame.draw.rect(window, (255,165,0), (0,125,1300,25))
     blocks.draw(window)
 
     if start:
         ball_y += ball_speed
 
+    if level_2:
+        print('level 2')
+        generate_blocks()
+        level_2 = False
+        
     if ball.colliderect(racket):
         start = False
         block_collision = False
+        wall_collision = False
         front_coming = False
         ball_y -= 15
         ball_speed_x = 0
@@ -104,11 +117,13 @@ while running:
     if ball_x <= 27:
         collision_1 = False
         block_collision = False
+        wall_collision = False
         ball_speed_x = 0
         left_boundarie = True
     elif ball_x >= 873:
         collision_1 = False
         block_collision = False
+        wall_collision = False
         ball_speed_x = 0
         right_boundarie = True
 
@@ -122,13 +137,22 @@ while running:
                 block.image.fill((255,255,255))
             front_coming = True
             block_collision = True
+            wall_collision = False
             collision_1 = False
             left_boundarie = False
             right_boundarie = False
-            
             number = random.randrange(2)
             break
-    
+
+    if ball_y <= 185:
+        wall_collision = True
+        front_coming = True
+        collision_1 = False
+        left_boundarie = False
+        right_boundarie = False
+        number = random.randrange(2)
+        
+
     if collision_1:
         ball_y -= ball_speed
         ball_x += ball_speed_x
@@ -157,8 +181,21 @@ while running:
         elif number == 1:
             ball_x += 3
             ball_y += ball_speed
-            
 
+    if wall_collision:
+        ball_speed_x = 0
+        if number == 0:
+            ball_x -= 3
+            ball_y += ball_speed
+        elif number == 1:
+            ball_x += 3
+            ball_y += ball_speed
+
+
+            
+    if len(blocks) == 0:
+        level1_passed = True
+        level_2 = True
 
     if ball_y >= 1250:
         print('You loose')
