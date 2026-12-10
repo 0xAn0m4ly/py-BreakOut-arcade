@@ -9,6 +9,8 @@ ball_x = 450
 ball_y = 800
 ball_speed = 5
 ball_speed_x = 0
+level = 1
+score = 0
 
 running = True
 start = True
@@ -23,16 +25,20 @@ level1_passed = False
 
 pygame.init()
 
+#Fonts
+font_1 = pygame.font.SysFont("couriernew", 40)
+
 window = pygame.display.set_mode((window_wight, window_height))
 pygame.display.set_caption("Breakout")
 
 class Blocks(pygame.sprite.Sprite):
-    def __init__(self, x, y, color, hp):
+    def __init__(self, x, y, color, hp, points):
         super().__init__()
         self.image = pygame.Surface((100,30))
         self.image.fill((color))
         self.rect = self.image.get_rect(topleft=(x,y))
         self.hp = hp
+        self.points = points
 
 
 
@@ -46,35 +52,63 @@ def generate_blocks():
             if raw == 0:
                 color = (255,89,94)
                 hp = 1
+                points = 5
             elif raw == 1:
                 color = (255,146,76)
                 hp = 2
+                points = 10
             elif raw == 2:
                 color = (255,202,58)
                 hp = 3
+                points = 15
             elif raw == 3:
                 color = (138,201,38)
                 hp = 2
+                points = 10
             elif raw == 4:
                 color = (0,212,255)
                 hp = 2
+                points = 10
             elif raw == 5:
                 color = (181,101,255)
                 hp = 1
-            new_block = Blocks(x,y,color,hp)
+                points = 5
+            new_block = Blocks(x,y,color,hp, points)
             blocks.add(new_block)
 
 generate_blocks()
 
 clock = pygame.time.Clock()
 
+#Events
+increase_ball_speed = pygame.USEREVENT + 1
+pygame.time.set_timer(increase_ball_speed, 2000)
+increase_racket_speed = pygame.USEREVENT + 2
+pygame.time.set_timer(increase_racket_speed, 6000)
+
 while running:
 
     window.fill((0,0,70))
 
+    #Phrases
+    score_phrase = font_1.render("Score", True, (255,255,255))
+    score_number = font_1.render(str(score), True, (255,255,255))
+    level_phrase = font_1.render("Level", True, (255,255,255))
+    level_number = font_1.render(str(level), True, (255,255,255))
+
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
+        elif event.type == increase_ball_speed:
+            if ball_speed < 25:
+                ball_speed += 0.5
+            else:
+                ball_speed += 0
+        elif event.type == increase_racket_speed:
+            if racket_speed < 11:
+                racket_speed += 1
+            else:
+                racket_speed += 0
 
     keys = pygame.key.get_pressed()
     if keys[pygame.K_LEFT] or keys[pygame.K_a]:
@@ -133,6 +167,7 @@ while running:
             block.hp -= 1
             if block.hp == 0:
                 block.kill()
+                score += block.points
             else:
                 block.image.fill((255,255,255))
             front_coming = True
@@ -190,9 +225,7 @@ while running:
         elif number == 1:
             ball_x += 3
             ball_y += ball_speed
-
-
-            
+       
     if len(blocks) == 0:
         level1_passed = True
         level_2 = True
@@ -200,6 +233,11 @@ while running:
     if ball_y >= 1250:
         print('You loose')
         running = False
+
+    window.blit(score_phrase, (200,2))
+    window.blit(score_number, (250,50))
+    window.blit(level_phrase, (550,2))
+    window.blit(level_number, (600,50))
 
     pygame.display.flip()
     clock.tick(60)
