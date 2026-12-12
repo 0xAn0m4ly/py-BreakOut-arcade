@@ -14,6 +14,7 @@ score = 0
 
 running = True
 start = True
+game_over = True
 level_2 = False
 collision_1 = False
 left_boundarie = False
@@ -27,6 +28,7 @@ pygame.init()
 
 #Fonts
 font_1 = pygame.font.SysFont("couriernew", 40)
+font_2 = pygame.font.SysFont("impact", 95)
 
 window = pygame.display.set_mode((window_wight, window_height))
 pygame.display.set_caption("Breakout")
@@ -95,149 +97,184 @@ while running:
     score_number = font_1.render(str(score), True, (255,255,255))
     level_phrase = font_1.render("Level", True, (255,255,255))
     level_number = font_1.render(str(level), True, (255,255,255))
+    button_phrase = font_2.render("Break!", True, (255,230,0))
 
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-            running = False
-        elif event.type == increase_ball_speed:
-            if ball_speed < 25:
-                ball_speed += 0.5
-            else:
-                ball_speed += 0
-        elif event.type == increase_racket_speed:
-            if racket_speed < 11:
-                racket_speed += 1
-            else:
-                racket_speed += 0
-
-    keys = pygame.key.get_pressed()
-    if keys[pygame.K_LEFT] or keys[pygame.K_a]:
-        if racket_x > 50:
-            racket_x -= racket_speed
-    elif keys[ pygame.K_RIGHT ] or keys[pygame.K_d]:
-            if racket_x < 750:
-                racket_x += racket_speed
-
-
-    racket = pygame.draw.rect(window, (255,165,0), (racket_x,1150,100,25))
-    ball = pygame.draw.circle(window, (127,255,212), radius=17, center=(ball_x,ball_y))
-    front_wall = pygame.draw.rect(window, (255,165,0), (0,125,1300,25))
-    blocks.draw(window)
-
-    if start:
-        ball_y += ball_speed
-
-    if level_2:
-        print('level 2')
-        generate_blocks()
-        level_2 = False
+    if game_over:
+        button = pygame.draw.rect(window, (0,210,220), (310,880,280,120), border_radius=15)
+        #GameOver_phrases
+        window.blit(button_phrase, (347,914))
+        pos_mouse = pygame.mouse.get_pos()
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+            elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                if button.collidepoint(pos_mouse):
+                    racket_x = 400
+                    racket_speed = 7
+                    ball_x = 450
+                    ball_y = 800
+                    ball_speed = 5
+                    ball_speed_x = 0
+                    level = 1
+                    score = 0
+                    for block in blocks:
+                        block.kill()
+                    generate_blocks()
+                    level_2 = False
+                    collision_1 = False
+                    left_boundarie = False
+                    right_boundarie = False
+                    block_collision = False
+                    wall_collision = False
+                    front_coming = False
+                    level1_passed = False
+                    start = True
+                    game_over = False
         
-    if ball.colliderect(racket):
-        start = False
-        block_collision = False
-        wall_collision = False
-        front_coming = False
-        ball_y -= 15
-        ball_speed_x = 0
-        collision_point = ball.x - racket.x
-        if -34 <= collision_point < 26:
-            ball_speed_x = -3
-        elif 26 <= collision_point <= 40:
-            ball_speed_x = 0
-        elif 40 < collision_point <= 100:
-            ball_speed_x = 3 
-        collision_1 = True
 
-    if ball_x <= 27:
-        collision_1 = False
-        block_collision = False
-        wall_collision = False
-        ball_speed_x = 0
-        left_boundarie = True
-    elif ball_x >= 873:
-        collision_1 = False
-        block_collision = False
-        wall_collision = False
-        ball_speed_x = 0
-        right_boundarie = True
+    elif not game_over:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+            elif event.type == increase_ball_speed:
+                if ball_speed < 25:
+                    ball_speed += 0.5
+                else:
+                    ball_speed += 0
+            elif event.type == increase_racket_speed:
+                if racket_speed < 11:
+                    racket_speed += 1
+                else:
+                    racket_speed += 0
 
-    for block in blocks:
-        if ball.colliderect(block):
-            ball_y += 20
-            block.hp -= 1
-            if block.hp == 0:
-                block.kill()
-                score += block.points
-            else:
-                block.image.fill((255,255,255))
-            front_coming = True
-            block_collision = True
+        keys = pygame.key.get_pressed()
+        if keys[pygame.K_LEFT] or keys[pygame.K_a]:
+            if racket_x > 50:
+                racket_x -= racket_speed
+        elif keys[ pygame.K_RIGHT ] or keys[pygame.K_d]:
+                if racket_x < 750:
+                    racket_x += racket_speed
+
+
+        racket = pygame.draw.rect(window, (255,165,0), (racket_x,1150,100,25))
+        ball = pygame.draw.circle(window, (127,255,212), radius=17, center=(ball_x,ball_y))
+        front_wall = pygame.draw.rect(window, (255,165,0), (0,125,1300,25))
+        blocks.draw(window)
+
+        if start:
+            ball_y += ball_speed
+
+        if level_2:
+            print('level 2')
+            generate_blocks()
+            level_2 = False
+            
+        if ball.colliderect(racket):
+            start = False
+            block_collision = False
             wall_collision = False
+            front_coming = False
+            ball_y -= 15
+            ball_speed_x = 0
+            collision_point = ball.x - racket.x
+            if -34 <= collision_point < 26:
+                ball_speed_x = -3
+            elif 26 <= collision_point <= 40:
+                ball_speed_x = 0
+            elif 40 < collision_point <= 100:
+                ball_speed_x = 3 
+            collision_1 = True
+
+        if ball_x <= 27:
+            collision_1 = False
+            block_collision = False
+            wall_collision = False
+            ball_speed_x = 0
+            left_boundarie = True
+        elif ball_x >= 873:
+            collision_1 = False
+            block_collision = False
+            wall_collision = False
+            ball_speed_x = 0
+            right_boundarie = True
+
+        for block in blocks:
+            if ball.colliderect(block):
+                ball_y += 20
+                block.hp -= 1
+                if block.hp == 0:
+                    block.kill()
+                    score += block.points
+                else:
+                    block.image.fill((255,255,255))
+                front_coming = True
+                block_collision = True
+                wall_collision = False
+                collision_1 = False
+                left_boundarie = False
+                right_boundarie = False
+                number = random.randrange(2)
+                break
+
+        if ball_y <= 185:
+            wall_collision = True
+            front_coming = True
             collision_1 = False
             left_boundarie = False
             right_boundarie = False
             number = random.randrange(2)
-            break
+            
 
-    if ball_y <= 185:
-        wall_collision = True
-        front_coming = True
-        collision_1 = False
-        left_boundarie = False
-        right_boundarie = False
-        number = random.randrange(2)
+        if collision_1:
+            ball_y -= ball_speed
+            ball_x += ball_speed_x
+
+        if left_boundarie:
+            if not front_coming:
+                ball_y -= ball_speed
+                ball_x += 3
+            else:
+                ball_y += ball_speed
+                ball_x += 3
+
+        if right_boundarie:
+            if not front_coming:
+                ball_y -= ball_speed
+                ball_x -= 3
+            else:
+                ball_y += ball_speed
+                ball_x -= 3
+
+        if block_collision:
+            ball_speed_x = 0
+            if number == 0:
+                ball_x -= 3
+                ball_y += ball_speed
+            elif number == 1:
+                ball_x += 3
+                ball_y += ball_speed
+
+        if wall_collision:
+            ball_speed_x = 0
+            if number == 0:
+                ball_x -= 3
+                ball_y += ball_speed
+            elif number == 1:
+                ball_x += 3
+                ball_y += ball_speed
         
+        if len(blocks) == 0:
+            level1_passed = True
+            level_2 = True
 
-    if collision_1:
-        ball_y -= ball_speed
-        ball_x += ball_speed_x
+        if ball_y >= 1250:
+            print('You loose')
+            game_over = True
 
-    if left_boundarie:
-        if not front_coming:
-            ball_y -= ball_speed
-            ball_x += 3
-        else:
-            ball_y += ball_speed
-            ball_x += 3
-
-    if right_boundarie:
-        if not front_coming:
-            ball_y -= ball_speed
-            ball_x -= 3
-        else:
-            ball_y += ball_speed
-            ball_x -= 3
-
-    if block_collision:
-        ball_speed_x = 0
-        if number == 0:
-            ball_x -= 3
-            ball_y += ball_speed
-        elif number == 1:
-            ball_x += 3
-            ball_y += ball_speed
-
-    if wall_collision:
-        ball_speed_x = 0
-        if number == 0:
-            ball_x -= 3
-            ball_y += ball_speed
-        elif number == 1:
-            ball_x += 3
-            ball_y += ball_speed
-       
-    if len(blocks) == 0:
-        level1_passed = True
-        level_2 = True
-
-    if ball_y >= 1250:
-        print('You loose')
-        running = False
-
-    window.blit(score_phrase, (200,2))
-    window.blit(score_number, (250,50))
-    window.blit(level_phrase, (550,2))
-    window.blit(level_number, (600,50))
+        window.blit(score_phrase, (200,2))
+        window.blit(score_number, (250,50))
+        window.blit(level_phrase, (550,2))
+        window.blit(level_number, (600,50))
 
     pygame.display.flip()
     clock.tick(60)
