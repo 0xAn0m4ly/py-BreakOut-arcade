@@ -11,6 +11,7 @@ ball_speed = 5
 ball_speed_x = 0
 level = 1
 score = 0
+top_score = 0
 
 running = True
 start = True
@@ -29,6 +30,8 @@ pygame.init()
 #Fonts
 font_1 = pygame.font.SysFont("couriernew", 40)
 font_2 = pygame.font.SysFont("impact", 95)
+font_3 = pygame.font.SysFont("couriernew", 100)
+font_4 = pygame.font.SysFont("ubuntumono", 45)
 
 window = pygame.display.set_mode((window_wight, window_height))
 pygame.display.set_caption("Breakout")
@@ -91,18 +94,34 @@ pygame.time.set_timer(increase_racket_speed, 6000)
 while running:
 
     window.fill((0,0,70))
-
+    
     #Phrases
     score_phrase = font_1.render("Score", True, (255,255,255))
     score_number = font_1.render(str(score), True, (255,255,255))
     level_phrase = font_1.render("Level", True, (255,255,255))
     level_number = font_1.render(str(level), True, (255,255,255))
     button_phrase = font_2.render("Break!", True, (255,230,0))
+    game_over_phrase = font_3.render("GameOver", True, (255,0,0))
+    score_phrase_2 = font_4.render("Your score", True, (255,255,255))
+    score_number_2 = font_4.render(str(score), True, (255,255,255))
+    record_phrase = font_4.render("Your top-score", True, (255,255,255))
+    record_number = font_4.render(str(top_score), True, (255,255,255))
 
     if game_over:
         button = pygame.draw.rect(window, (0,210,220), (310,880,280,120), border_radius=15)
+
         #GameOver_phrases
         window.blit(button_phrase, (347,914))
+        window.blit(game_over_phrase, (213,300))
+        window.blit(score_phrase_2, (326,450))
+        if score < 10:
+            window.blit(score_number_2, (435,500))
+        elif 10 <= score < 100:
+            window.blit(score_number_2, (425,500))
+        elif score > 100:
+            window.blit(score_number_2, (415,500))
+
+
         pos_mouse = pygame.mouse.get_pos()
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -205,6 +224,9 @@ while running:
                 if block.hp == 0:
                     block.kill()
                     score += block.points
+                    if top_score < score:
+                        top_score += score
+                        print(top_score)
                 else:
                     block.image.fill((255,255,255))
                 front_coming = True
