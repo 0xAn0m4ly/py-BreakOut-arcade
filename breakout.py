@@ -14,6 +14,7 @@ score = 0
 top_score = 0
 
 running = True
+welcome_page = True
 start = True
 game_over = False
 level_2 = False
@@ -45,9 +46,15 @@ class Blocks(pygame.sprite.Sprite):
         self.hp = hp
         self.points = points
 
-
+class Blocks2(pygame.sprite.Sprite):
+    def __init__(self, x, y, color):
+        super().__init__()
+        self.image = pygame.Surface((100,30))
+        self.image.fill((color))
+        self.rect = self.image.get_rect(topleft=(x,y))
 
 blocks = pygame.sprite.Group()
+blocks2 = pygame.sprite.Group()
 
 def generate_blocks():
     for raw in range(6):
@@ -81,7 +88,28 @@ def generate_blocks():
             new_block = Blocks(x,y,color,hp, points)
             blocks.add(new_block)
 
+def generate_blocks2():
+    for raw in range(12):
+        for column in range(8):
+            x = 30 + column * 105
+            y = 30 + raw * 35
+            if raw == 0 or raw == 6:
+                color = (255,89,94)
+            elif raw == 1 or raw == 7:
+                color = (255,146,76)
+            elif raw == 2 or raw == 8:
+                color = (255,202,58)
+            elif raw == 3 or raw == 9:
+                color = (138,201,38)
+            elif raw == 4 or raw == 10:
+                color = (0,212,255)
+            elif raw == 5 or raw == 11:
+                color = (181,101,255)
+            new_block = Blocks2(x,y,color)
+            blocks2.add(new_block)
+
 generate_blocks()
+generate_blocks2()
 
 clock = pygame.time.Clock()
 
@@ -107,7 +135,13 @@ while running:
     record_phrase = font_4.render("Top-score", True, (255,255,255))
     record_number = font_4.render(str(top_score), True, (255,255,255))
 
-    if game_over:
+    if welcome_page:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+        blocks2.draw(window) # Bisogna craere dei mattoncini laterli come se colassero
+        
+    elif game_over:
         button = pygame.draw.rect(window, (0,210,220), (310,880,280,120), border_radius=15)
 
         #GameOver_phrases
@@ -127,9 +161,6 @@ while running:
             window.blit(record_number, (427,635))
         elif top_score > 100:
             window.blit(record_number, (417,635))
-
-
-
 
         pos_mouse = pygame.mouse.get_pos()
         for event in pygame.event.get():
@@ -160,7 +191,7 @@ while running:
                     game_over = False
         
 
-    elif not game_over:
+    elif not game_over and not welcome_page:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
