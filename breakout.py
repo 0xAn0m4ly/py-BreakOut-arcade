@@ -15,7 +15,7 @@ top_score = 0
 
 running = True
 start = True
-game_over = True
+game_over = False
 level_2 = False
 collision_1 = False
 left_boundarie = False
@@ -104,7 +104,7 @@ while running:
     game_over_phrase = font_3.render("GameOver", True, (255,0,0))
     score_phrase_2 = font_4.render("Your score", True, (255,255,255))
     score_number_2 = font_4.render(str(score), True, (255,255,255))
-    record_phrase = font_4.render("Your top-score", True, (255,255,255))
+    record_phrase = font_4.render("Top-score", True, (255,255,255))
     record_number = font_4.render(str(top_score), True, (255,255,255))
 
     if game_over:
@@ -120,6 +120,15 @@ while running:
             window.blit(score_number_2, (425,500))
         elif score > 100:
             window.blit(score_number_2, (415,500))
+        window.blit(record_phrase, (337,580))
+        if top_score < 10:
+            window.blit(record_number, (437,635))
+        elif 10 <= top_score < 100:
+            window.blit(record_number, (427,635))
+        elif top_score > 100:
+            window.blit(record_number, (417,635))
+
+
 
 
         pos_mouse = pygame.mouse.get_pos()
@@ -184,7 +193,6 @@ while running:
             ball_y += ball_speed
 
         if level_2:
-            print('level 2')
             generate_blocks()
             level_2 = False
             
@@ -225,7 +233,7 @@ while running:
                     block.kill()
                     score += block.points
                     if top_score < score:
-                        top_score += score
+                        top_score += block.points
                         print(top_score)
                 else:
                     block.image.fill((255,255,255))
