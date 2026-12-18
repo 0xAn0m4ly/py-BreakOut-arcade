@@ -89,7 +89,7 @@ def generate_blocks():
             blocks.add(new_block)
 
 def generate_blocks2():
-    for raw in range(12):
+    for raw in range(10):
         for column in range(8):
             x = 30 + column * 105
             y = 30 + raw * 35
@@ -103,12 +103,11 @@ def generate_blocks2():
                 color = (138,201,38)
             elif raw == 4 or raw == 10:
                 color = (0,212,255)
-            elif raw == 5 or raw == 11:
+            elif raw == 5:
                 color = (181,101,255)
             new_block = Blocks2(x,y,color)
             blocks2.add(new_block)
 
-generate_blocks()
 generate_blocks2()
 
 clock = pygame.time.Clock()
@@ -134,13 +133,28 @@ while running:
     score_number_2 = font_4.render(str(score), True, (255,255,255))
     record_phrase = font_4.render("Top-score", True, (255,255,255))
     record_number = font_4.render(str(top_score), True, (255,255,255))
+    game_title = font_3.render("Breakout", True, (255,255,255))
+    author = font_4.render("by Ox4n0m4ly", True, (255,255,255))
 
     if welcome_page:
+        button = pygame.draw.rect(window, (0,210,220), (310,900,280,120), border_radius=15)
+        blocks2.draw(window)
+
+        #Welcome page phrases
+        window.blit(button_phrase, (347,933))
+        window.blit(game_title, (210,500))
+        window.blit(author, (350,610))
+
+        pos_mouse = pygame.mouse.get_pos()
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
-        blocks2.draw(window) # Bisogna craere dei mattoncini laterli come se colassero
-        
+            elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                if button.collidepoint(pos_mouse):
+                    for block in blocks2:
+                        block.kill()
+                        start = True
+                        welcome_page = False
     elif game_over:
         button = pygame.draw.rect(window, (0,210,220), (310,880,280,120), border_radius=15)
 
@@ -178,7 +192,7 @@ while running:
                     score = 0
                     for block in blocks:
                         block.kill()
-                    generate_blocks()
+                        generate_blocks()
                     level_2 = False
                     collision_1 = False
                     left_boundarie = False
@@ -264,8 +278,7 @@ while running:
                     block.kill()
                     score += block.points
                     if top_score < score:
-                        top_score += block.points
-                        print(top_score)
+                        top_score += block.pointss
                 else:
                     block.image.fill((255,255,255))
                 front_coming = True
