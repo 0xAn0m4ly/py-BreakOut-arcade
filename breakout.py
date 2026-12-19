@@ -17,7 +17,7 @@ running = True
 welcome_page = True
 start = True
 game_over = False
-level_2 = False
+new_level = False
 collision_1 = False
 left_boundarie = False
 right_boundarie = False
@@ -30,9 +30,15 @@ pygame.init()
 
 #Fonts
 font_1 = pygame.font.SysFont("couriernew", 40)
-font_2 = pygame.font.SysFont("impact", 95)
+font_2 = pygame.font.SysFont("impact", 125)
 font_3 = pygame.font.SysFont("couriernew", 100)
 font_4 = pygame.font.SysFont("ubuntumono", 45)
+font_5 = pygame.font.SysFont("impact", 100)
+
+#Sounds
+sound_1 = pygame.mixer.Sound("sound_a.wav")
+sound_2 = pygame.mixer.Sound("sound_b.wav")
+sound_3 = pygame.mixer.Sound("game_over.wav")
 
 window = pygame.display.set_mode((window_wight, window_height))
 pygame.display.set_caption("Breakout")
@@ -108,6 +114,7 @@ def generate_blocks2():
             new_block = Blocks2(x,y,color)
             blocks2.add(new_block)
 
+generate_blocks()
 generate_blocks2()
 
 clock = pygame.time.Clock()
@@ -127,21 +134,22 @@ while running:
     score_number = font_1.render(str(score), True, (255,255,255))
     level_phrase = font_1.render("Level", True, (255,255,255))
     level_number = font_1.render(str(level), True, (255,255,255))
-    button_phrase = font_2.render("Break!", True, (255,230,0))
+    button_phrase = font_5.render("Break!", True, (255,230,0))
+    button_phrase_2 = font_2.render("Break!", True, (255,230,0))
     game_over_phrase = font_3.render("GameOver", True, (255,0,0))
     score_phrase_2 = font_4.render("Your score", True, (255,255,255))
     score_number_2 = font_4.render(str(score), True, (255,255,255))
-    record_phrase = font_4.render("Top-score", True, (255,255,255))
+    record_phrase = font_4.render("Top score", True, (255,255,255))
     record_number = font_4.render(str(top_score), True, (255,255,255))
     game_title = font_3.render("Breakout", True, (255,255,255))
     author = font_4.render("by Ox4n0m4ly", True, (255,255,255))
 
     if welcome_page:
-        button = pygame.draw.rect(window, (0,210,220), (310,900,280,120), border_radius=15)
+        button = pygame.draw.rect(window, (0,210,220), (275,870,350,150), border_radius=15)
         blocks2.draw(window)
 
         #Welcome page phrases
-        window.blit(button_phrase, (347,933))
+        window.blit(button_phrase_2, (316,910))
         window.blit(game_title, (210,500))
         window.blit(author, (350,610))
 
@@ -155,11 +163,18 @@ while running:
                         block.kill()
                         start = True
                         welcome_page = False
+            elif event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_SPACE:
+                    for block in blocks2:
+                        block.kill()
+                    start = True
+                    welcome_page = False
+
     elif game_over:
         button = pygame.draw.rect(window, (0,210,220), (310,880,280,120), border_radius=15)
 
         #GameOver_phrases
-        window.blit(button_phrase, (347,914))
+        window.blit(button_phrase, (347,910))
         window.blit(game_over_phrase, (213,300))
         window.blit(score_phrase_2, (326,450))
         if score < 10:
@@ -192,7 +207,7 @@ while running:
                     score = 0
                     for block in blocks:
                         block.kill()
-                        generate_blocks()
+                    generate_blocks()
                     level_2 = False
                     collision_1 = False
                     left_boundarie = False
@@ -200,7 +215,28 @@ while running:
                     block_collision = False
                     wall_collision = False
                     front_coming = False
-                    level1_passed = False
+                    start = True
+                    game_over = False
+            elif event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_SPACE:
+                    racket_x = 400
+                    racket_speed = 7
+                    ball_x = 450
+                    ball_y = 800
+                    ball_speed = 5
+                    ball_speed_x = 0
+                    level = 1
+                    score = 0
+                    for block in blocks:
+                        block.kill()
+                    generate_blocks()
+                    level_2 = False
+                    collision_1 = False
+                    left_boundarie = False
+                    right_boundarie = False
+                    block_collision = False
+                    wall_collision = False
+                    front_coming = False
                     start = True
                     game_over = False
         
@@ -237,11 +273,13 @@ while running:
         if start:
             ball_y += ball_speed
 
-        if level_2:
+        if new_level:
+            level += 1
             generate_blocks()
-            level_2 = False
+            new_level = False
             
         if ball.colliderect(racket):
+            sound_1.play()
             start = False
             block_collision = False
             wall_collision = False
@@ -272,13 +310,14 @@ while running:
 
         for block in blocks:
             if ball.colliderect(block):
+                sound_2.play()
                 ball_y += 20
                 block.hp -= 1
                 if block.hp == 0:
                     block.kill()
                     score += block.points
                     if top_score < score:
-                        top_score += block.pointss
+                        top_score += block.points
                 else:
                     block.image.fill((255,255,255))
                 front_coming = True
@@ -338,17 +377,28 @@ while running:
                 ball_y += ball_speed
         
         if len(blocks) == 0:
-            level1_passed = True
-            level_2 = True
+            print("level_2")
+            new_level = True
 
         if ball_y >= 1250:
-            print('You loose')
+            sound_3.play()
             game_over = True
 
-        window.blit(score_phrase, (200,2))
-        window.blit(score_number, (250,50))
-        window.blit(level_phrase, (550,2))
-        window.blit(level_number, (600,50))
+        window.blit(score_phrase, (200,18))
+        if score < 10:
+            window.blit(score_number, (250,59))
+        elif 10 <= score < 100:
+            window.blit(score_number, (240,59))
+        elif 100 <= score < 1000:
+            window.blit(score_number, (230,59))
+        else:
+            window.blit(score_number, (220,59))
+        window.blit(level_phrase, (550,18))
+        if level < 10:
+            window.blit(level_number, (600,59))
+        else: 
+            window.blit(level_number, (590,59))
+
 
     pygame.display.flip()
     clock.tick(60)
