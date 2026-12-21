@@ -7,7 +7,7 @@ system have been redesigned. The game's goal
 is to get the highest score possible while
 the ball moves faster in each second!
 Blocks have different health values and points.
-Author: 0x4n0m4ly
+Author: 0xAn0m4ly
 Date: 21/12/2026
 Version: 1.0
 """
@@ -162,7 +162,7 @@ while running:
     record_phrase = font_4.render("Top score", True, (255,255,255))
     record_number = font_4.render(str(top_score), True, (255,255,255))
     game_title = font_3.render("Breakout", True, (255,255,255))
-    author = font_4.render("by Ox4n0m4ly", True, (255,255,255))
+    author = font_4.render("by OxAn0m4ly", True, (255,255,255))
 
     if welcome_page:
         button = pygame.draw.rect(window, (0,210,220), (275,870,350,150), border_radius=15)
