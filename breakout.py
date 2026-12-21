@@ -1,6 +1,22 @@
+"""
+Game Name: BreakOut
+Description: This is my version of the
+famous game Breakout, the machanics are the
+same but the gameplay and the score
+system have been redesigned. The game's goal
+is to get the highest score possible while
+the ball moves faster in each second!
+Blocks have different health values and points.
+Author: 0x4n0m4ly
+Date: 21/12/2026
+Version: 1.0
+"""
+
+#Libraries
 import pygame
 import random
 
+#Game_settings
 window_wight = 900
 window_height = 1300
 racket_x = 400
@@ -13,6 +29,7 @@ level = 1
 score = 0
 top_score = 0
 
+#Game_modes
 running = True
 welcome_page = True
 start = True
@@ -40,9 +57,11 @@ sound_1 = pygame.mixer.Sound("sound_a.wav")
 sound_2 = pygame.mixer.Sound("sound_b.wav")
 sound_3 = pygame.mixer.Sound("game_over.wav")
 
+#Window_settings
 window = pygame.display.set_mode((window_wight, window_height))
-pygame.display.set_caption("Breakout")
+pygame.display.set_caption("BreakOut")
 
+#Blocks
 class Blocks(pygame.sprite.Sprite):
     def __init__(self, x, y, color, hp, points):
         super().__init__()
@@ -125,6 +144,7 @@ pygame.time.set_timer(increase_ball_speed, 2000)
 increase_racket_speed = pygame.USEREVENT + 2
 pygame.time.set_timer(increase_racket_speed, 6000)
 
+#Game_loop
 while running:
 
     window.fill((0,0,70))
